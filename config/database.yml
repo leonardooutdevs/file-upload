@@ -1,0 +1,35 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  host: <%= ENV.fetch("POSTGRES_HOST") { "localhost" } %>
+  username: <%= ENV.fetch("POSTGRES_USER") { "postgres" } %>
+  password: <%= ENV.fetch("POSTGRES_PASSWORD") { "postgres" } %>
+  port: <%= ENV.fetch("POSTGRES_PORT") { 5432 } %>
+
+development:
+  <<: *default
+  database: <%= ENV.fetch("POSTGRES_DB_NAME") { "swovo_development" } %>
+
+test:
+  <<: *default
+  database: swovo_test<%= ENV["TEST_ENV_NUMBER"] %>
+
+production:
+  primary: &primary_production
+    <<: *default
+    database: swovo_production
+    username: swovo
+    password: <%= ENV["SWOVO_DATABASE_PASSWORD"] %>
+  cache:
+    <<: *primary_production
+    database: swovo_production_cache
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_production
+    database: swovo_production_queue
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *primary_production
+    database: swovo_production_cable
+    migrations_paths: db/cable_migrate

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+
+set -e
+
+echo "🔍 Running RuboCop..."
+bundle exec rubocop
+
+echo ""
+echo "🔍 Running Reek..."
+bundle exec reek
+
+echo ""
+echo "🔍 Running Brakeman..."
+bundle exec brakeman -q
+
+echo ""
+echo "✅ All checks passed!"
