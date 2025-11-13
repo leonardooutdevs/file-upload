@@ -33,7 +33,6 @@ module Uploads
       processed_count = upload.processed_rows
 
       csv.lazy.each_slice(BATCH_SIZE) do |batch|
-        sleep 1
         batch_errors = []
         _process_batch(batch, batch_errors)
         processed_count += batch.size

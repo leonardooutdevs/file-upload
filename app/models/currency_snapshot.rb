@@ -26,12 +26,4 @@ class CurrencySnapshot < ApplicationRecord
   validates :currency_code, presence: true, uniqueness: { scope: :upload_id }
   validates :rate, presence: true, numericality: { greater_than: 0 }
   validates :base_currency, presence: true
-
-  after_create_commit :_broadcast_new_snapshot
-
-  private
-
-  def _broadcast_new_snapshot
-    CurrencySnapshots::Broadcasts::Create.call(self)
-  end
 end
