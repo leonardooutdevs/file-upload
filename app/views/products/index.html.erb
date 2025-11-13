@@ -1,69 +1,296 @@
-<h1>Products</h1>
+<div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 py-12 px-4">
+  <div class="max-w-4xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8 animate-fadeIn">
+      <div class="flex items-center justify-between flex-wrap gap-4">
+        <div>
+          <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-2">
+            Products
+          </h1>
+          <p class="text-gray-600">
+            <%= pluralize(@products.count, 'product') %> found
+          </p>
+        </div>
+        
+        <%= link_to new_upload_path, class: "inline-flex items-center justify-center px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200" do %>
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+          </svg>
+          Upload New File
+        <% end %>
+      </div>
+    </div>
 
-<%= search_form_for @q do |f| %>
-  <div>
-    <%= f.label :name_cont, "Name contains" %>
-    <%= f.text_field :name_cont %>
-  </div>
+    <!-- Filters Card -->
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden mb-6 animate-fadeIn">
+      <div class="bg-gradient-to-r from-blue-500 to-purple-600 px-6 py-4">
+        <h2 class="text-white font-semibold text-lg flex items-center">
+          <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+          </svg>
+          Search & Filters
+        </h2>
+      </div>
 
-  <div>
-    <%= f.label :price_gteq, "Price greater than" %>
-    <%= f.number_field :price_gteq %>
-  </div>
+      <%= search_form_for @q, html: { class: "p-6" } do |f| %>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <!-- Name Search -->
+          <div>
+            <label class="flex items-center text-sm font-semibold text-gray-700 mb-2">
+              <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+              Product Name
+            </label>
+            <%= f.text_field :name_cont, 
+              class: "block w-full px-4 py-3 text-sm border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 hover:border-gray-300",
+              placeholder: "Search by name" %>
+          </div>
 
-  <div>
-    <%= f.label :price_lteq, "Price less than" %>
-    <%= f.number_field :price_lteq %>
-  </div>
+          <!-- SKU Search -->
+          <div>
+            <label class="flex items-center text-sm font-semibold text-gray-700 mb-2">
+              <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/>
+              </svg>
+              SKU
+            </label>
+            <%= f.text_field :sku_cont, 
+              class: "block w-full px-4 py-3 text-sm border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 hover:border-gray-300 font-mono",
+              placeholder: "Search by SKU" %>
+          </div>
 
-  <div>
-    <%= f.label :expiration_date_gteq, "Expires after" %>
-    <%= f.date_field :expiration_date_gteq %>
-  </div>
+          <!-- Price Min -->
+          <div>
+            <label class="flex items-center text-sm font-semibold text-gray-700 mb-2">
+              <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              Min Price
+            </label>
+            <%= f.number_field :price_gteq, 
+              step: 0.01,
+              class: "block w-full px-4 py-3 text-sm border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 hover:border-gray-300",
+              placeholder: "$ 0.00" %>
+          </div>
 
-  <div>
-    <%= f.label :s, "Sort by" %>
-    <%= f.select :s, [
-      ['Name (A-Z)', 'name asc'],
-      ['Name (Z-A)', 'name desc'],
-      ['Price (Low to High)', 'price asc'],
-      ['Price (High to Low)', 'price desc'],
-      ['Expiration (Earliest)', 'expiration_date asc'],
-      ['Expiration (Latest)', 'expiration_date desc']
-    ], include_blank: true %>
-  </div>
+          <!-- Price Max -->
+          <div>
+            <label class="flex items-center text-sm font-semibold text-gray-700 mb-2">
+              <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              Max Price
+            </label>
+            <%= f.number_field :price_lteq, 
+              step: 0.01,
+              class: "block w-full px-4 py-3 text-sm border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 hover:border-gray-300",
+              placeholder: "$ 999.99" %>
+          </div>
 
-  <%= f.submit "Search" %>
-<% end %>
+          <!-- Expiration Date -->
+          <div>
+            <label class="flex items-center text-sm font-semibold text-gray-700 mb-2">
+              <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+              Expires After
+            </label>
+            <%= f.date_field :expiration_date_gteq, 
+              class: "block w-full px-4 py-3 text-sm border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 hover:border-gray-300" %>
+          </div>
 
-<table>
-  <thead>
-    <tr>
-      <th>Name</th>
-      <th>SKU</th>
-      <th>Price</th>
-      <th>Expiration Date</th>
-      <th>Currency Conversions</th>
-    </tr>
-  </thead>
-  <tbody>
-    <% @products.each do |product| %>
-      <tr>
-        <td><%= product.name %></td>
-        <td><%= product.sku %></td>
-        <td><%= number_to_currency(product.price) %></td>
-        <td><%= product.expiration_date %></td>
-        <td>
-          <% product.currency_snapshots.each do |snapshot| %>
-            <div>
-              <%= snapshot.currency_code.upcase %>: 
-              <%= number_with_precision(product.price * snapshot.rate, precision: 2) %>
-            </div>
+          <!-- Sort By -->
+          <div>
+            <label class="flex items-center text-sm font-semibold text-gray-700 mb-2">
+              <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h9m5-4v12m0 0l-4-4m4 4l4-4"/>
+              </svg>
+              Sort By
+            </label>
+            <%= f.select :s, [
+              ['Name (A-Z)', 'name asc'],
+              ['Name (Z-A)', 'name desc'],
+              ['Price (Low to High)', 'price asc'],
+              ['Price (High to Low)', 'price desc'],
+              ['Expiration (Earliest)', 'expiration_date asc'],
+              ['Expiration (Latest)', 'expiration_date desc']
+            ], 
+            { include_blank: 'Default order' },
+            { class: "block w-full px-4 py-3 text-sm border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 hover:border-gray-300 bg-white cursor-pointer" } %>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          <%= f.submit "Apply Filters", class: "flex-1 sm:flex-none inline-flex items-center justify-center px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200" %>
+          
+          <%= link_to products_path, class: "flex-1 sm:flex-none inline-flex items-center justify-center px-8 py-3 bg-white border-2 border-gray-200 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all duration-200" do %>
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            Clear Filters
           <% end %>
-        </td>
-      </tr>
-    <% end %>
-  </tbody>
-</table>
+        </div>
+      <% end %>
+    </div>
 
-<%= link_to "Upload New File", new_upload_path %>
+    <!-- Products List -->
+    <% if @products.any? %>
+      <!-- Desktop Table View (hidden on mobile) -->
+      <div class="hidden lg:block bg-white rounded-2xl shadow-xl overflow-hidden animate-fadeIn">
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="bg-gradient-to-r from-blue-500 to-purple-600 text-white">
+                <th class="px-6 py-4 text-left text-sm font-semibold">SKU</th>
+                <th class="px-6 py-4 text-left text-sm font-semibold">Product Name</th>
+                <th class="px-6 py-4 text-left text-sm font-semibold">Price</th>
+                <th class="px-6 py-4 text-left text-sm font-semibold">Expiration</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @products.each_with_index do |product, index| %>
+                <!-- Main Product Row -->
+                <tr class="<%= index.even? ? 'bg-white' : 'bg-gray-50' %> hover:bg-blue-50 transition-colors duration-150">
+                  <td class="px-6 py-4">
+                    <span class="font-mono text-xs bg-gray-100 px-3 py-1.5 rounded-lg">
+                      <%= product.sku.truncate(25) %>
+                    </span>
+                  </td>
+                  <td class="px-6 py-4">
+                    <div class="font-medium text-gray-900">
+                      <%= product.name.truncate(60) %>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="text-lg font-bold text-green-600">
+                      <%= number_to_currency(product.price, unit: '$ ', separator: ',', delimiter: '.') %>
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center text-sm text-gray-600">
+                      <svg class="w-4 h-4 mr-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                      </svg>
+                      <%= product.expiration_date.strftime('%b %d, %Y') %>
+                    </div>
+                  </td>
+                </tr>
+                
+                <!-- Currency Conversions Row -->
+                <% if product.currency_snapshots.any? %>
+                  <tr class="<%= index.even? ? 'bg-white' : 'bg-gray-50' %> border-b border-gray-200">
+                    <td colspan="4" class="px-6 py-3">
+                      <div class="flex items-center gap-2">
+                        <div class="flex items-center text-xs font-semibold text-gray-500 mr-2">
+                          <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                          </svg>
+                          Currency Conversions:
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                          <% product.currency_snapshots.each do |snapshot| %>
+                            <span class="inline-flex items-center px-3 py-1 rounded-lg text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                              <span class="font-bold mr-1"><%= snapshot.currency_code.upcase %>:</span>
+                              <%= number_with_precision(product.price * snapshot.rate, precision: 2, delimiter: '.', separator: ',') %>
+                            </span>
+                          <% end %>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                <% else %>
+                  <tr class="<%= index.even? ? 'bg-white' : 'bg-gray-50' %> border-b border-gray-200">
+                    <td colspan="4" class="px-6 py-2">
+                      <div class="text-xs text-gray-400 italic">No currency conversions available</div>
+                    </td>
+                  </tr>
+                <% end %>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Mobile Card View (visible only on mobile/tablet) -->
+      <div class="lg:hidden space-y-4 animate-fadeIn">
+        <% @products.each do |product| %>
+          <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
+            <!-- Card Header -->
+            <div class="bg-gradient-to-r from-blue-500 to-purple-600 px-4 py-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex-1 min-w-0">
+                  <h3 class="text-white font-semibold text-sm truncate">
+                    <%= product.name %>
+                  </h3>
+                  <p class="text-blue-100 text-xs mt-1 font-mono">
+                    <%= product.sku.truncate(30) %>
+                  </p>
+                </div>
+                <div class="flex-shrink-0">
+                  <span class="text-white font-bold text-lg">
+                    <%= number_to_currency(product.price, unit: '$', separator: ',', delimiter: '.', precision: 2) %>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-4 space-y-3">
+              <!-- Expiration Date -->
+              <div class="flex items-center text-sm text-gray-600">
+                <svg class="w-4 h-4 mr-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span class="font-medium mr-2">Expires:</span>
+                <%= product.expiration_date.strftime('%b %d, %Y') %>
+              </div>
+
+              <!-- Currency Conversions -->
+              <% if product.currency_snapshots.any? %>
+                <div>
+                  <div class="flex items-center text-sm font-medium text-gray-700 mb-2">
+                    <svg class="w-4 h-4 mr-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Currency Conversions
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <% product.currency_snapshots.each do |snapshot| %>
+                      <span class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                        <span class="font-bold mr-1"><%= snapshot.currency_code.upcase %>:</span>
+                        <%= number_with_precision(product.price * snapshot.rate, precision: 2, delimiter: '.', separator: ',') %>
+                      </span>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <!-- Empty State -->
+      <div class="bg-white rounded-2xl shadow-xl p-12 text-center animate-fadeIn">
+        <div class="mx-auto w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mb-6">
+          <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+          </svg>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-900 mb-2">
+          No Products Found
+        </h3>
+        <p class="text-gray-600 mb-8">
+          Try adjusting your filters or upload a new CSV file to get started.
+        </p>
+        <%= link_to new_upload_path, class: "inline-flex items-center justify-center px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200" do %>
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+          </svg>
+          Upload CSV File
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>
