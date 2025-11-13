@@ -1,0 +1,281 @@
+---
+openapi: 3.0.1
+info:
+  title: API V1
+  version: v1
+  description: "REST API for Products Management - Upload CSV files and manage product
+    listings with currency conversions.\n\n---\n\n## Search & Filtering\n\nAll list
+    endpoints support powerful search and filtering capabilities powered by Ransack.
+    \nUse these suffixes with field names in query parameters: `q[field_name_suffix]`\n\n###
+    Text Search:\n- `_cont`: Contains text (case insensitive) - Example: `q[name_cont]=Product`\n-
+    `_start`: Starts with text - Example: `q[name_start]=Apple`\n- `_end`: Ends with
+    text - Example: `q[sku_end]=123`\n- `_eq`: Exact match - Example: `q[sku_eq]=SKU123456`\n\n###
+    Numeric Comparison:\n- `_eq`: Equals - Example: `q[price_eq]=100`\n- `_gt`: Greater
+    than - Example: `q[price_gt]=50`\n- `_gteq`: Greater than or equal - Example:
+    `q[price_gteq]=50`\n- `_lt`: Less than - Example: `q[price_lt]=200`\n- `_lteq`:
+    Less than or equal - Example: `q[price_lteq]=200`\n\n### Date Comparison:\n- `_eq`:
+    Exact date - Example: `q[expiration_date_eq]=2025-12-31`\n- `_gteq`: On or after
+    date - Example: `q[expiration_date_gteq]=2025-01-01`\n- `_lteq`: On or before
+    date - Example: `q[expiration_date_lteq]=2025-12-31`\n\n### Sorting:\nUse `q[s]`
+    parameter to sort results:\n- Sort ascending: `q[s]=name asc`\n- Sort descending:
+    `q[s]=price desc`\n- Available sort fields: `name`, `price`, `expiration_date`,
+    `sku`, `created_at`\n\n### Pagination (Products endpoint):\n- `page`: Page number
+    (default: 1)\n- `per`: Items per page (default: 25, options: 25, 50, 100)\n\n###
+    Combining Filters:\nMultiple filters use AND logic:\n- Example: `q[name_cont]=Apple&q[price_gteq]=10&q[price_lteq]=50&q[s]=name+asc`\n-
+    This returns products with \"Apple\" in name, price between 10-50, sorted by name\n\n###
+    Available Filters for Products:\n- **name**: Product name (text search)\n- **sku**:
+    Stock Keeping Unit code (text search)\n- **price**: Product price (numeric comparison)\n-
+    **expiration_date**: Product expiration date (date comparison)\n- **upload_id**:
+    Related upload ID (exact match)\n- **created_at**: Creation date (date comparison)\n-
+    **updated_at**: Last update date (date comparison)\n\n---\n\n## Examples:\n\n**Find
+    products expiring soon:**\n```\nGET /api/v1/products?q[expiration_date_gteq]=2025-11-01&q[expiration_date_lteq]=2025-12-31&q[s]=expiration_date+asc\n```\n\n**Find
+    products by name and price range:**\n```\nGET /api/v1/products?q[name_cont]=Laptop&q[price_gteq]=500&q[price_lteq]=2000\n```\n\n**Search
+    by SKU pattern:**\n```\nGET /api/v1/products?q[sku_cont]=ABC\n```\n"
+paths:
+  "/api/v1/products":
+    get:
+      summary: Gets the list of products
+      tags:
+      - Products
+      responses:
+        '200':
+          description: products successfully listed
+          content:
+            application/json:
+              examples:
+                Example response for multiple products:
+                  value:
+                    data:
+                    - id: 1
+                      name: Product 1
+                      sku: SKU1
+                      price: '100.00'
+                      expiration_date: '2025-12-31'
+                      upload_id: 1
+                      created_at: '2025-11-13T12:00:00.000Z'
+                      updated_at: '2025-11-13T12:00:00.000Z'
+                      currency_snapshots:
+                      - id: 1
+                        currency_code: USD
+                        rate: '1.00'
+                        base_currency: USD
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        name:
+                          type: string
+                        sku:
+                          type: string
+                        price:
+                          type: string
+                        expiration_date:
+                          type: string
+                        upload_id:
+                          type: integer
+                        created_at:
+                          type: string
+                        updated_at:
+                          type: string
+                        currency_snapshots:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                              currency_code:
+                                type: string
+                              rate:
+                                type: string
+                              base_currency:
+                                type: string
+                      required:
+                      - id
+                      - name
+                      - sku
+                      - price
+                      - expiration_date
+                      - upload_id
+                      - created_at
+                      - updated_at
+                      - currency_snapshots
+  "/api/v1/uploads/{id}":
+    parameters:
+    - name: id
+      in: path
+      description: Upload ID
+      required: true
+      schema:
+        type: integer
+    get:
+      summary: Gets a single upload
+      tags:
+      - Uploads
+      responses:
+        '200':
+          description: upload found
+          content:
+            application/json:
+              examples:
+                Example response for single upload:
+                  value:
+                    data:
+                      id: 1
+                      filename: products.csv
+                      status: pending
+                      processed_rows: 0
+                      error_logs: []
+                      created_at: '2025-11-13T12:00:00.000Z'
+                      updated_at: '2025-11-13T12:00:00.000Z'
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      filename:
+                        type: string
+                      status:
+                        type: string
+                      processed_rows:
+                        type: integer
+                      error_logs:
+                        type: array
+                        items:
+                          type: string
+                      created_at:
+                        type: string
+                      updated_at:
+                        type: string
+                    required:
+                    - id
+                    - filename
+                    - status
+                    - processed_rows
+                    - error_logs
+                    - created_at
+                    - updated_at
+        '404':
+          description: upload not found
+          content:
+            application/json:
+              examples:
+                Example response when upload not found:
+                  value:
+                    error: Resource not found
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+  "/api/v1/uploads":
+    post:
+      summary: Creates an upload
+      tags:
+      - Uploads
+      parameters: []
+      responses:
+        '201':
+          description: upload created
+          content:
+            application/json:
+              examples:
+                Example response for successful upload:
+                  value:
+                    data:
+                      id: 1
+                      filename: products.csv
+                      status: pending
+                      processed_rows: 0
+                      error_logs: []
+                      created_at: '2025-11-13T12:00:00.000Z'
+                      updated_at: '2025-11-13T12:00:00.000Z'
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      filename:
+                        type: string
+                      status:
+                        type: string
+                      processed_rows:
+                        type: integer
+                      error_logs:
+                        type: array
+                        items:
+                          type: string
+                      created_at:
+                        type: string
+                      updated_at:
+                        type: string
+                    required:
+                    - id
+                    - filename
+                    - status
+                    - processed_rows
+                    - error_logs
+                    - created_at
+                    - updated_at
+        '422':
+          description: invalid request - filename blank
+          content:
+            application/json:
+              examples:
+                Example response when file is missing:
+                  value:
+                    error: File can't be blank
+                Example response when filename is blank:
+                  value:
+                    error: Filename can't be blank
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+        '400':
+          description: invalid request - upload param missing
+          content:
+            application/json:
+              examples:
+                Example response when upload param is missing:
+                  value:
+                    error: 'param is missing or the value is empty or invalid: upload'
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: CSV file to upload
+                filename:
+                  type: string
+                  description: Name for the uploaded file
+              required:
+              - file
+              - filename
+servers:
+- url: http://{defaultHost}
+  variables:
+    defaultHost:
+      default: localhost:3000

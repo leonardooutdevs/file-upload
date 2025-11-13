@@ -3,6 +3,8 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+  mount Rswag::Api::Engine => '/swagger'
+  mount Rswag::Ui::Engine => '/swagger'
   # Health check endpoint
   get 'up' => 'rails/health#show', as: :rails_health_check
 
