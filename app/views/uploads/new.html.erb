@@ -1,0 +1,25 @@
+<h1>Upload CSV File</h1>
+
+<%= form_with model: @upload, url: uploads_path do |f| %>
+  <% if @upload.errors.any? %>
+    <div>
+      <h2><%= pluralize(@upload.errors.count, "error") %> prohibited this upload from being saved:</h2>
+      <ul>
+        <% @upload.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :file %>
+    <%= f.file_field :file %>
+  </div>
+
+  <div>
+    <%= f.submit "Upload" %>
+  </div>
+<% end %>
+
+<%= link_to "View Products", products_path %>

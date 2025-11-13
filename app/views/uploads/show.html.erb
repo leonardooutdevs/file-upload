@@ -1,0 +1,28 @@
+<h1>Upload Details</h1>
+
+<p>
+  <strong>Filename:</strong>
+  <%= @upload.filename %>
+</p>
+
+<p>
+  <strong>Status:</strong>
+  <%= @upload.status %>
+</p>
+
+<p>
+  <strong>Processed Rows:</strong>
+  <%= @upload.processed_rows %>
+</p>
+
+<% if @upload.error_logs.any? %>
+  <h2>Errors</h2>
+  <ul>
+    <% @upload.error_logs.each do |error| %>
+      <li><%= error %></li>
+    <% end %>
+  </ul>
+<% end %>
+
+<%= link_to "Upload Another File", new_upload_path %>
+<%= link_to "View Products", products_path %>

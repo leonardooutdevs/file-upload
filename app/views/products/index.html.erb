@@ -1,0 +1,69 @@
+<h1>Products</h1>
+
+<%= search_form_for @q do |f| %>
+  <div>
+    <%= f.label :name_cont, "Name contains" %>
+    <%= f.text_field :name_cont %>
+  </div>
+
+  <div>
+    <%= f.label :price_gteq, "Price greater than" %>
+    <%= f.number_field :price_gteq %>
+  </div>
+
+  <div>
+    <%= f.label :price_lteq, "Price less than" %>
+    <%= f.number_field :price_lteq %>
+  </div>
+
+  <div>
+    <%= f.label :expiration_date_gteq, "Expires after" %>
+    <%= f.date_field :expiration_date_gteq %>
+  </div>
+
+  <div>
+    <%= f.label :s, "Sort by" %>
+    <%= f.select :s, [
+      ['Name (A-Z)', 'name asc'],
+      ['Name (Z-A)', 'name desc'],
+      ['Price (Low to High)', 'price asc'],
+      ['Price (High to Low)', 'price desc'],
+      ['Expiration (Earliest)', 'expiration_date asc'],
+      ['Expiration (Latest)', 'expiration_date desc']
+    ], include_blank: true %>
+  </div>
+
+  <%= f.submit "Search" %>
+<% end %>
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>SKU</th>
+      <th>Price</th>
+      <th>Expiration Date</th>
+      <th>Currency Conversions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @products.each do |product| %>
+      <tr>
+        <td><%= product.name %></td>
+        <td><%= product.sku %></td>
+        <td><%= number_to_currency(product.price) %></td>
+        <td><%= product.expiration_date %></td>
+        <td>
+          <% product.currency_snapshots.each do |snapshot| %>
+            <div>
+              <%= snapshot.currency_code.upcase %>: 
+              <%= number_with_precision(product.price * snapshot.rate, precision: 2) %>
+            </div>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<%= link_to "Upload New File", new_upload_path %>

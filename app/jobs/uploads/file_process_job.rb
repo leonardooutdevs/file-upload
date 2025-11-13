@@ -10,8 +10,8 @@ module Uploads
 
       upload.processing!
 
-      upload.file.open { Uploads::FileProcess.call(_1, upload) }
-      CurrencySnapshots::Sync.call(upload)
+      upload.file.open { ::Uploads::FileProcess.call(_1, upload) }
+      ::CurrencySnapshots::Sync.call(upload)
 
       upload.completed!
     rescue ActiveRecord::RecordNotFound

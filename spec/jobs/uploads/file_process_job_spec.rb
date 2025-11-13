@@ -121,6 +121,7 @@ RSpec.describe Uploads::FileProcessJob do
 
     context 'when upload is already processing' do
       let(:upload) { create(:upload, status: :processing) }
+      let(:service_double) { instance_double(Uploads::FileProcess, call: true) }
 
       before do
         allow(Uploads::FileProcess).to receive(:call)

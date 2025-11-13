@@ -29,3 +29,5 @@
 
 en:
   hello: "Hello world"
+  uploads:
+    created: "Upload created successfully!"
