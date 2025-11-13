@@ -8,6 +8,7 @@ class UploadsController < ApplicationController
 
   def new
     @upload = Upload.new
+    @uploads = Upload.order(id: :desc).limit(5)
   end
 
   def create
@@ -17,6 +18,7 @@ class UploadsController < ApplicationController
       Uploads::FileProcessJob.perform_later(@upload.id)
       redirect_to upload_path(@upload), notice: t('uploads.created')
     else
+      @uploads = Upload.order(id: :desc).limit(5)
       render :new, status: :unprocessable_entity
     end
   end

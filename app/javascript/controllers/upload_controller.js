@@ -51,6 +51,11 @@ export default class extends Controller {
     this.fileNameTarget.textContent = file.name
     this.previewTarget.classList.remove("hidden")
     this.previewTarget.classList.add("animate-fadeIn")
+    
+    // Auto-submit form after a brief delay for smooth UX
+    setTimeout(() => {
+      this.element.requestSubmit()
+    }, 800)
   }
 
   _handleSubmitStart() {
