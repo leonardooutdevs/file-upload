@@ -27,14 +27,17 @@ RSpec.describe Upload, type: :model do
 
   describe 'validations' do
     it { is_expected.to validate_presence_of(:filename) }
-    it { is_expected.to validate_presence_of(:status) }
-    it { is_expected.to validate_inclusion_of(:status).in_array(Upload::STATUSES) }
     it { is_expected.to validate_numericality_of(:processed_rows).is_greater_than_or_equal_to(0) }
   end
 
-  describe 'constants' do
-    it 'defines valid statuses' do
-      expect(Upload::STATUSES).to eq(%w[pending processing completed failed])
+  describe 'enums' do
+    subject(:upload) { build(:upload) }
+
+    it 'defines status enum with string values' do
+      expect(upload)
+        .to define_enum_for(:status)
+        .with_values(pending: 'pending', processing: 'processing', completed: 'completed', failed: 'failed')
+        .backed_by_column_of_type(:string)
     end
   end
 end

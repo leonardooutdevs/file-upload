@@ -25,11 +25,19 @@ FactoryBot.define do
     error_logs { [] }
 
     after(:build) do |upload|
+      file_path = Rails.root.join('spec/fixtures/files/products.csv')
+
       upload.file.attach(
-        io: StringIO.new("product,price,expiration_date\nTest Product,10.50,2025-12-31"),
+        io: File.open(file_path),
         filename: upload.filename,
         content_type: 'text/csv'
       )
+    end
+
+    trait :without_file do
+      after(:build) do |upload|
+        upload.file.purge if upload.file.attached?
+      end
     end
   end
 end

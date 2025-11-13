@@ -19,14 +19,18 @@
 
 # Represents a CSV file upload with associated products and currency snapshots
 class Upload < ApplicationRecord
-  STATUSES = %w[pending processing completed failed].freeze
+  enum :status, {
+    pending: 'pending',
+    processing: 'processing',
+    completed: 'completed',
+    failed: 'failed'
+  }
 
   has_one_attached :file
   has_many :products, dependent: :destroy
   has_many :currency_snapshots, dependent: :destroy
 
   validates :filename, presence: true
-  validates :status, presence: true, inclusion: { in: STATUSES }
   validates :processed_rows, numericality: { greater_than_or_equal_to: 0 }
   validates :file, presence: true
 

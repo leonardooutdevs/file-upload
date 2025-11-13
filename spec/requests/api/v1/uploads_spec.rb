@@ -78,7 +78,11 @@ RSpec.describe 'Api::V1::Uploads', type: :request do
         expect(data).to include(expected_response)
       end
 
-      it { expect { post_create }.to change(Upload, :count).by(1) }
+      it do
+        expect { post_create }
+          .to change(Upload, :count).by(1)
+          .and have_enqueued_job(Uploads::FileProcessJob).with(a_kind_of(Integer))
+      end
     end
 
     context 'when file is missing' do
@@ -97,7 +101,11 @@ RSpec.describe 'Api::V1::Uploads', type: :request do
         expect(data['error']).to include("File can't be blank")
       end
 
-      it { expect { post_create }.not_to change(Upload, :count) }
+      it do
+        expect { post_create }
+          .to not_change(Upload, :count)
+          .and not_have_enqueued_job(Uploads::FileProcessJob)
+      end
     end
 
     context 'when upload param is missing' do
@@ -110,7 +118,11 @@ RSpec.describe 'Api::V1::Uploads', type: :request do
         expect(data['error']).to include('param is missing or the value is empty or invalid: upload')
       end
 
-      it { expect { post_create }.not_to change(Upload, :count) }
+      it do
+        expect { post_create }
+          .to not_change(Upload, :count)
+          .and not_have_enqueued_job(Uploads::FileProcessJob)
+      end
     end
 
     context 'when filename is blank even with file attached' do
@@ -134,7 +146,11 @@ RSpec.describe 'Api::V1::Uploads', type: :request do
         expect(data['error']).to include("Filename can't be blank")
       end
 
-      it { expect { post_create }.not_to change(Upload, :count) }
+      it do
+        expect { post_create }
+          .to not_change(Upload, :count)
+          .and not_have_enqueued_job(Uploads::FileProcessJob)
+      end
     end
   end
 end

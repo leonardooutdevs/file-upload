@@ -13,8 +13,7 @@ module Api
         upload = Upload.new(_upload_params)
 
         if upload.save
-          # TODO: Enqueue job to process CSV
-          # Uploads::FileProcessJob.perform_later(upload.id)
+          Uploads::FileProcessJob.perform_later(upload.id)
           render json: UploadBlueprint.render_as_hash(upload), status: :created
         else
           render json: { error: upload.errors.full_messages.join(', ') }, status: :unprocessable_entity
