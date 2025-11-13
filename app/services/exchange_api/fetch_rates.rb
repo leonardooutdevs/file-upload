@@ -10,7 +10,7 @@ module ExchangeApi
 
     def call
       cache_key = "exchange_rates_#{BASE_CURRENCY}"
-      
+
       if Rails.env.development?
         Rails.cache.fetch(cache_key, expires_in: 1.hour) { _fetch_rates }
       else

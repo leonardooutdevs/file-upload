@@ -36,20 +36,12 @@ module Uploads
       end
 
       def _broadcast_errors
-        if upload.error_logs.any?
-          Turbo::StreamsChannel.broadcast_replace_to(
-            "upload_#{upload.id}",
-            target: 'errors-section',
-            partial: 'uploads/errors_section',
-            locals: { upload: }
-          )
-        else
-          Turbo::StreamsChannel.broadcast_replace_to(
-            "upload_#{upload.id}",
-            target: 'errors-section',
-            html: ''
-          )
-        end
+        Turbo::StreamsChannel.broadcast_replace_to(
+          "upload_#{upload.id}",
+          target: 'errors-section',
+          partial: 'uploads/errors_section',
+          locals: { upload: }
+        )
       end
 
       def _broadcast_complete_update

@@ -36,7 +36,7 @@ module Uploads
         batch_errors = []
         _process_batch(batch, batch_errors)
         processed_count += batch.size
-        
+
         _update_upload_with_batch_results(processed_count, batch_errors)
       end
     end
@@ -54,10 +54,8 @@ module Uploads
 
     def _update_upload_with_batch_results(processed_count, batch_errors)
       update_attrs = { processed_rows: processed_count }
-      
-      if batch_errors.any?
-        update_attrs[:error_logs] = upload.error_logs + batch_errors
-      end
+
+      update_attrs[:error_logs] = upload.error_logs + batch_errors if batch_errors.any?
 
       upload.update!(update_attrs)
     end
@@ -155,10 +153,10 @@ module Uploads
         error_message = "Row #{row_number}: #{error.class} - #{error.message}"
         batch_errors << error_message
 
-        if total_errors + 1 == FileProcess::MAX_ERRORS
-          limit_msg = "Maximum error limit (#{FileProcess::MAX_ERRORS}) reached. Further errors will not be logged."
-          batch_errors << limit_msg
-        end
+        return unless total_errors + 1 == FileProcess::MAX_ERRORS
+
+        limit_msg = "Maximum error limit (#{FileProcess::MAX_ERRORS}) reached. Further errors will not be logged."
+        batch_errors << limit_msg
       end
     end
   end
