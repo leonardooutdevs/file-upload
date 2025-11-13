@@ -7,6 +7,9 @@ FROM docker.io/library/ruby:$RUBY_VERSION-slim
 # Rails app lives here
 WORKDIR /rails
 
+# Install Node.js (required for Tailwind CSS)
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+
 # Install packages needed for development
 RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y \
@@ -17,6 +20,7 @@ RUN apt-get update -qq && \
     libpq-dev \
     libvips \
     libyaml-dev \
+    nodejs \
     pkg-config \
     postgresql-client \
     vim \
