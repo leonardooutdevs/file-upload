@@ -1,8 +1,6 @@
-<div class="bg-white rounded-2xl shadow-xl overflow-hidden mb-6 animate-fadeIn">
+<div id="products-section" class="bg-white rounded-2xl shadow-xl overflow-hidden mb-6 animate-fadeIn">
   <!-- Header -->
-  <div id="products-header">
-    <%= render 'uploads/products_header', upload: upload %>
-  </div>
+  <%= render 'uploads/products_header', count: upload.products.count %>
 
   <!-- Content -->
   <div class="p-6">

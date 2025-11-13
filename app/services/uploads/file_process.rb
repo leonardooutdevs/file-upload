@@ -6,7 +6,7 @@ require 'digest'
 module Uploads
   # Service to process uploaded CSV files in batches
   class FileProcess < ApplicationService
-    BATCH_SIZE = 200
+    BATCH_SIZE = 100
     MAX_ERRORS = 100
 
     def initialize(file, upload)
@@ -33,6 +33,7 @@ module Uploads
       processed_count = upload.processed_rows
 
       csv.lazy.each_slice(BATCH_SIZE) do |batch|
+        sleep 1
         batch_errors = []
         _process_batch(batch, batch_errors)
         processed_count += batch.size

@@ -11,8 +11,10 @@ module Uploads
       end
 
       def call
-        _broadcast_status if upload.saved_change_to_status?
-        _broadcast_processed_rows if upload.saved_change_to_processed_rows?
+        _broadcast_status
+        _broadcast_info_stats
+        _broadcast_products_header
+
         _broadcast_errors if upload.saved_change_to_error_logs?
 
         return unless upload.completed?
@@ -23,15 +25,6 @@ module Uploads
       private
 
       attr_reader :upload
-
-      def _broadcast_processed_rows
-        Turbo::StreamsChannel.broadcast_replace_to(
-          "upload_#{upload.id}",
-          target: 'processed-rows-value',
-          partial: 'uploads/processed_rows_value',
-          locals: { upload: }
-        )
-      end
 
       def _broadcast_status
         Turbo::StreamsChannel.broadcast_replace_to(
@@ -60,8 +53,6 @@ module Uploads
       end
 
       def _broadcast_complete_update
-        _broadcast_status
-        _broadcast_info_stats
         _broadcast_errors
         _broadcast_currency_snapshots
         _broadcast_products_section
@@ -79,23 +70,25 @@ module Uploads
       def _broadcast_currency_snapshots
         return unless upload.currency_snapshots.any?
 
-        _broadcast_currency_snapshots_header
+        _broadcast_currency_snapshots_section
       end
 
-      def _broadcast_currency_snapshots_header
+      def _broadcast_currency_snapshots_section
         Turbo::StreamsChannel.broadcast_replace_to(
           "upload_#{upload.id}",
-          target: 'currency-snapshots-header',
-          partial: 'uploads/currency_snapshots_header',
+          target: 'currency-snapshots-section',
+          partial: 'uploads/currency_snapshots_section',
           locals: { upload: }
         )
       end
 
       def _broadcast_products_section
-        return unless upload.products.any?
-
-        _broadcast_products_header
-        _remove_products_loading_skeletons
+        Turbo::StreamsChannel.broadcast_replace_to(
+          "upload_#{upload.id}",
+          target: 'products-section',
+          partial: 'uploads/products_section',
+          locals: { upload: }
+        )
       end
 
       def _broadcast_products_header
@@ -103,7 +96,7 @@ module Uploads
           "upload_#{upload.id}",
           target: 'products-header',
           partial: 'uploads/products_header',
-          locals: { upload: }
+          locals: { count: upload.products.count }
         )
       end
 

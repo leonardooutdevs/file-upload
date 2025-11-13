@@ -9,14 +9,24 @@ module ExchangeApi
     BASE_CURRENCY = 'usd'
 
     def call
+      cache_key = "exchange_rates_#{BASE_CURRENCY}"
+      
+      if Rails.env.development?
+        Rails.cache.fetch(cache_key, expires_in: 1.hour) { _fetch_rates }
+      else
+        _fetch_rates
+      end
+    end
+
+    private
+
+    def _fetch_rates
       response = RestClient.get(_url)
       data = JSON.parse(response.body)
       Dto.wrap(data)
     rescue RestClient::Exception, JSON::ParserError => e
       raise StandardError, "Failed to fetch exchange rates: #{e.message}"
     end
-
-    private
 
     def _url
       "#{HOST}/npm/@fawazahmed0/currency-api@latest/v1/currencies/#{BASE_CURRENCY}.json"

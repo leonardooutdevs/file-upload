@@ -15,9 +15,7 @@
         </div>
         
         <!-- Status Badge -->
-        <div id="upload-status-badge">
-          <%= render 'uploads/status_badge', upload: @upload %>
-        </div>
+        <%= render 'uploads/status_badge', upload: @upload %>
       </div>
     </div>
 
@@ -35,16 +33,10 @@
 
       <!-- Content -->
       <div class="p-6">
-        <div id="upload-info-stats">
-          <%= render 'uploads/info_stats', upload: @upload %>
-        </div>
+        <%= render 'uploads/info_stats', upload: @upload %>
 
         <!-- Currency Snapshots -->
-        <% if @upload.currency_snapshots.any? %>
-          <div id="currency-snapshots-section">
-            <%= render 'uploads/currency_snapshots_section', upload: @upload %>
-          </div>
-        <% end %>
+        <%= render 'uploads/currency_snapshots_section', upload: @upload %>
       </div>
     </div>
 
@@ -56,11 +48,7 @@
     <% end %>
 
     <!-- Products Panel -->
-    <% if @upload.products.any? %>
-      <div id="products-section">
-        <%= render 'uploads/products_section', upload: @upload %>
-      </div>
-    <% end %>
+    <%= render 'uploads/products_section', upload: @upload %>
 
     <!-- Actions -->
     <div class="flex flex-col sm:flex-row gap-4 justify-center animate-fadeIn">
