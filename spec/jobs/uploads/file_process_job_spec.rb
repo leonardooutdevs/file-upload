@@ -11,6 +11,7 @@ RSpec.describe Uploads::FileProcessJob do
     context 'when processing succeeds' do
       before do
         allow(Uploads::FileProcess).to receive(:call)
+        allow(CurrencySnapshots::Sync).to receive(:call)
       end
 
       it do
@@ -50,6 +51,7 @@ RSpec.describe Uploads::FileProcessJob do
       before do
         allow(Uploads::FileProcess).to receive(:call)
           .and_raise(StandardError, error_message)
+        allow(CurrencySnapshots::Sync).to receive(:call)
       end
 
       it do
@@ -80,6 +82,7 @@ RSpec.describe Uploads::FileProcessJob do
       before do
         allow(Uploads::FileProcess).to receive(:call)
           .and_raise(ArgumentError, error_message)
+        allow(CurrencySnapshots::Sync).to receive(:call)
       end
 
       it do
@@ -101,6 +104,7 @@ RSpec.describe Uploads::FileProcessJob do
       before do
         allow(Uploads::FileProcess).to receive(:call)
           .and_raise(StandardError, 'New error')
+        allow(CurrencySnapshots::Sync).to receive(:call)
       end
 
       it do
@@ -120,6 +124,7 @@ RSpec.describe Uploads::FileProcessJob do
 
       before do
         allow(Uploads::FileProcess).to receive(:call)
+        allow(CurrencySnapshots::Sync).to receive(:call)
       end
 
       it do
@@ -138,6 +143,7 @@ RSpec.describe Uploads::FileProcessJob do
 
       before do
         allow(Uploads::FileProcess).to receive(:call)
+        allow(CurrencySnapshots::Sync).to receive(:call)
       end
 
       it 'reprocesses the upload' do
