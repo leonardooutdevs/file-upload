@@ -7,6 +7,7 @@ gem 'blueprinter'
 gem 'bootsnap', require: false
 gem 'importmap-rails'
 gem 'jbuilder'
+gem 'kaminari'
 gem 'kamal', require: false
 gem 'pg', '~> 1.1'
 gem 'propshaft'
