@@ -6,7 +6,7 @@ require 'digest'
 module Uploads
   # Service to process uploaded CSV files in batches
   class FileProcess < ApplicationService
-    BATCH_SIZE = 1000
+    BATCH_SIZE = 200
     MAX_ERRORS = 100
 
     def initialize(file, upload)
@@ -33,16 +33,18 @@ module Uploads
       processed_count = upload.processed_rows
 
       csv.lazy.each_slice(BATCH_SIZE) do |batch|
-        _process_batch(batch)
+        batch_errors = []
+        _process_batch(batch, batch_errors)
         processed_count += batch.size
-        upload.update!(processed_rows: processed_count)
+        
+        _update_upload_with_batch_results(processed_count, batch_errors)
       end
     end
 
-    def _process_batch(batch)
+    def _process_batch(batch, batch_errors)
       products_data = batch.map.with_index do |row, index|
         row_number = upload.processed_rows + index + 1
-        RowParser.call(row, upload, row_number)
+        RowParser.call(row, upload, row_number, batch_errors)
       end.compact
 
       # rubocop:disable Rails/SkipsModelValidations
@@ -50,14 +52,25 @@ module Uploads
       # rubocop:enable Rails/SkipsModelValidations
     end
 
+    def _update_upload_with_batch_results(processed_count, batch_errors)
+      update_attrs = { processed_rows: processed_count }
+      
+      if batch_errors.any?
+        update_attrs[:error_logs] = upload.error_logs + batch_errors
+      end
+
+      upload.update!(update_attrs)
+    end
+
     # Parses a single CSV row into product attributes
     class RowParser < ApplicationService
-      def initialize(row, upload, row_number)
+      def initialize(row, upload, row_number, batch_errors)
         super()
 
         @row = row
         @upload = upload
         @row_number = row_number
+        @batch_errors = batch_errors
       end
 
       def call
@@ -69,7 +82,7 @@ module Uploads
 
       private
 
-      attr_reader :row, :upload, :row_number
+      attr_reader :row, :upload, :row_number, :batch_errors
 
       def _build_product_data
         data = {
@@ -136,18 +149,16 @@ module Uploads
       end
 
       def _log_error(error)
-        current_errors = upload.error_logs.size
-        return if current_errors >= FileProcess::MAX_ERRORS
+        total_errors = upload.error_logs.size + batch_errors.size
+        return if total_errors >= FileProcess::MAX_ERRORS
 
         error_message = "Row #{row_number}: #{error.class} - #{error.message}"
-        upload.error_logs += [error_message]
+        batch_errors << error_message
 
-        if current_errors + 1 == FileProcess::MAX_ERRORS
+        if total_errors + 1 == FileProcess::MAX_ERRORS
           limit_msg = "Maximum error limit (#{FileProcess::MAX_ERRORS}) reached. Further errors will not be logged."
-          upload.error_logs += [limit_msg]
+          batch_errors << limit_msg
         end
-
-        upload.save
       end
     end
   end

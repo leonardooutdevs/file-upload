@@ -35,10 +35,15 @@ class Upload < ApplicationRecord
   validates :file, presence: true
 
   before_validation :set_filename
+  after_update_commit :_broadcast_update
 
   private
 
   def set_filename
     self.filename ||= file&.filename&.to_s
+  end
+
+  def _broadcast_update
+    Uploads::Broadcasts::Update.call(self)
   end
 end

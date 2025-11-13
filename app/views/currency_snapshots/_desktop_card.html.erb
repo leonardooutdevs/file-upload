@@ -1,0 +1,18 @@
+<div class="bg-gray-50 rounded-lg p-3 hover:bg-gray-100 transition-colors duration-150">
+  <div class="flex items-center justify-center mb-2">
+    <span class="text-2xl">
+      <%= case snapshot.currency_code
+          when 'BRL' then '🇧🇷'
+          when 'EUR' then '🇪🇺'
+          when 'GBP' then '🇬🇧'
+          else '💱'
+          end %>
+    </span>
+  </div>
+  <p class="text-xs text-gray-600 text-center truncate" title="<%= snapshot.base_currency %> → <%= snapshot.currency_code %>">
+    <%= snapshot.base_currency %> → <%= snapshot.currency_code %>
+  </p>
+  <p class="text-lg font-bold text-gray-900 text-center mt-1">
+    <%= number_with_precision(snapshot.rate, precision: 2) %>
+  </p>
+</div>

@@ -13,7 +13,7 @@ module Uploads
       upload.file.open { ::Uploads::FileProcess.call(_1, upload) }
       ::CurrencySnapshots::Sync.call(upload)
 
-      upload.completed!
+      upload.reload.completed!
     rescue ActiveRecord::RecordNotFound
       raise
     rescue StandardError => e
