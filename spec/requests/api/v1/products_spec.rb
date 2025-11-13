@@ -17,7 +17,17 @@ RSpec.describe 'Api::V1::Products', type: :request do
         'expiration_date' => a_kind_of(String),
         'upload_id' => a_kind_of(Integer),
         'created_at' => a_kind_of(String),
-        'updated_at' => a_kind_of(String)
+        'updated_at' => a_kind_of(String),
+        'currency_snapshots' => all(
+          a_kind_of(Hash).and(
+            include(
+              'id' => a_kind_of(Integer),
+              'currency_code' => a_kind_of(String),
+              'rate' => a_kind_of(String),
+              'base_currency' => a_kind_of(String)
+            )
+          )
+        )
       }
     end
 
@@ -199,6 +209,26 @@ RSpec.describe 'Api::V1::Products', type: :request do
       it do
         get_index
         expect(data.last['id']).to eq(expires_later.id)
+      end
+    end
+
+    context 'when product has multiple currency snapshots' do
+      let!(:upload) { create(:upload) }
+
+      before do
+        create(:product, upload:)
+        create(:currency_snapshot, upload:, currency_code: 'BRL', rate: 5.5)
+        create(:currency_snapshot, upload:, currency_code: 'EUR', rate: 0.92)
+      end
+
+      it_behaves_like 'a request'
+
+      it 'includes all currency snapshots', :aggregate_failures do
+        get_index
+        snapshots = data.first['currency_snapshots']
+
+        expect(snapshots.size).to eq(2)
+        expect(snapshots.pluck('currency_code')).to contain_exactly('BRL', 'EUR')
       end
     end
   end

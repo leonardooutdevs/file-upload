@@ -24,6 +24,7 @@
 # Represents a product from a CSV upload
 class Product < ApplicationRecord
   belongs_to :upload
+  has_many :currency_snapshots, through: :upload
 
   validates :name, presence: true
   validates :sku, presence: true, uniqueness: { scope: :upload_id }

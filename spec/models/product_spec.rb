@@ -26,6 +26,7 @@ require 'rails_helper'
 RSpec.describe Product, type: :model do
   describe 'associations' do
     it { is_expected.to belong_to(:upload) }
+    it { is_expected.to have_many(:currency_snapshots).through(:upload) }
   end
 
   describe 'validations' do
