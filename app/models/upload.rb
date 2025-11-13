@@ -21,10 +21,20 @@
 class Upload < ApplicationRecord
   STATUSES = %w[pending processing completed failed].freeze
 
+  has_one_attached :file
   has_many :products, dependent: :destroy
   has_many :currency_snapshots, dependent: :destroy
 
   validates :filename, presence: true
   validates :status, presence: true, inclusion: { in: STATUSES }
   validates :processed_rows, numericality: { greater_than_or_equal_to: 0 }
+  validates :file, presence: true
+
+  before_validation :set_filename
+
+  private
+
+  def set_filename
+    self.filename ||= file&.filename&.to_s
+  end
 end

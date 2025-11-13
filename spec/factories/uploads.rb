@@ -23,5 +23,13 @@ FactoryBot.define do
     status { 'pending' }
     processed_rows { 0 }
     error_logs { [] }
+
+    after(:build) do |upload|
+      upload.file.attach(
+        io: StringIO.new("product,price,expiration_date\nTest Product,10.50,2025-12-31"),
+        filename: upload.filename,
+        content_type: 'text/csv'
+      )
+    end
   end
 end

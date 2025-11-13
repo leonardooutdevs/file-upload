@@ -29,4 +29,12 @@ class Product < ApplicationRecord
   validates :sku, presence: true, uniqueness: { scope: :upload_id }
   validates :price, presence: true, numericality: { greater_than: 0 }
   validates :expiration_date, presence: true
+
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[created_at expiration_date id name price sku updated_at upload_id]
+  end
+
+  def self.ransackable_associations(_auth_object = nil)
+    %w[upload]
+  end
 end
