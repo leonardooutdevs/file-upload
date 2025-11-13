@@ -42,6 +42,9 @@ module Swovo
     # Don't generate system test files.
     config.generators.system_tests = nil
 
+    # ActiveJob configuration - use Sidekiq as adapter
+    config.active_job.queue_adapter = :sidekiq
+
     # RSpec and FactoryBot configuration
     config.generators do |g|
       g.test_framework :rspec,
